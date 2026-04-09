@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Mini GTA 2.0 - Full</title>
+<style>
+/* [SAMA PERSIS STYLE YANG KAMU BUAT - PERFECT!] */
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  background:linear-gradient(180deg,#0a0a0a 0%,#1a1a2e 50%,#16213e 100%);
+  font-family: 'Arial Black', sans-serif;
+  display:flex; flex-direction:column;
+  align-items:center; justify-content:center;
+  height:100vh; overflow:hidden;
+  touch-action: none;
+}
+#hud {
+  position:fixed; top:0; left:0; right:0;
+  display:flex; justify-content:space-between;
+  padding:8px 12px; background:rgba(0,0,0,0.9);
+  border-bottom:2px solid #ff6b00; backdrop-filter:blur(10px);
+  z-index:100; pointer-events:none;
+}
+.hud-item { text-align:center; }
+.hud-label { font-size:10px; color:#ff6b00; letter-spacing:1px; text-shadow:0 1px 2px #000; }
+.hud-val { font-size:20px; font-weight:bold; color:#fff; text-shadow:0 1px 2px #000; }
+#stars span { color:#444; font-size:14px; }
+#stars span.on { color:#ffd700; animation:pulse 1s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.5} }
+#h-ammo { font-size:9px; }
+
+#mission-box {
+  position:fixed; top:55px; left:50%; transform:translateX(-50%);
+  background:rgba(0,0,0,0.9); border:2px solid #ff6b00;
+  padding:8px 16px; z-index:100; text-align:center;
+  pointer-events:none; white-space:nowrap; backdrop-filter:blur(10px);
+  border-radius:8px; box-shadow:0 4px 20px rgba(255,107,0,0.3);
+}
+#m-title { font-size:14px; font-weight:bold; color:#ff6b00; text-shadow:0 1px #000; }
+#m-prog  { font-size:12px; color:#22c55e; }
+
+canvas { 
+  display:block; border:3px solid #ff6b00; border-radius:12px;
+  box-shadow:0 8px 32px rgba(255,107,0,0.4);
+}
+
+#dpad {
+  position:fixed; bottom:15px; left:15px;
+  display:grid; grid-template-columns:50px 50px 50px;
+  grid-template-rows:50px 50px; gap:6px; z-index:100;
+}
+#dpad button {
+  background:rgba(0,0,0,0.85); border:3px solid #ff6b00;
+  color:#ff6b00; font-size:22px; font-weight:bold;
+  border-radius:12px; cursor:pointer; touch-action:none;
+  user-select:none; -webkit-tap-highlight-color:transparent;
+  box-shadow:0 4px 12px rgba(0,0,0,0.5);
+  transition: all 0.1s;
+}
+#dpad button:active { 
+  background:rgba(255,107,0,0.4); transform:scale(0.95); 
+  box-shadow:0 2px 6px rgba(0,0,0,0.7);
+}
+#btn-up    { grid-column:2; grid-row:1; }
+#btn-left  { grid-column:1; grid-row:2; }
+#btn-down  { grid-column:2; grid-row:2; }
+#btn-right { grid-column:3; grid-row:2; }
+
+#actions {
+  position:fixed; bottom:15px; right:15px;
+  display:flex; flex-direction:column; gap:8px; z-index:100;
+}
+#actions button {
+  background:rgba(0,0,0,0.85); border:3px solid;
+  color:inherit; font-size:13px; font-weight:bold;
+  padding:12px 18px; border-radius:12px;
+  cursor:pointer; touch-action:none; user-select:none;
+  -webkit-tap-highlight-color:transparent;
+  box-shadow:0 4px 12px rgba(0,0,0,0.5);
+  transition: all 0.1s;
+}
+#btn-enter { border-color:#3b82f6; color:#3b82f6; }
+#btn-shoot { border-color:#ef4444; color:#ef4444; }
+#btn-enter:active { background:rgba(59,130,246,0.4); transform:scale(0.95); }
+#btn-shoot:active { background:rgba(239,68,68,0.4); transform:scale(0.95); }
+
+#overlay {
+  position:fixed; inset:0; background:linear-gradient(135deg,rgba(0,0,0,0.95),rgba(10,10,20,0.95));
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  z-index:200;
+}
+#overlay h1 { 
+  font-size:64px; color:#ff6b00; font-weight:900; letter-spacing:6px; 
+  text-shadow:0 0 20px #ff6b00, 0 0 40px #ff6b00; animation:glow 2s infinite;
+}
+@keyframes glow { 0%,100%{text-shadow:0 0 20px #ff6b00,0 0 40px #ff6b00} 50%{text-shadow:0 0 30px #ff6b00,0 0 60px #ff6b00} }
+#overlay p  { color:#aaa; margin:12px 0 32px; letter-spacing:3px; font-size:15px; }
+#overlay ul { color:#777; font-size:13px; line-height:2.2; list-style:none; margin-bottom:32px; text-align:center; max-width:500px; }
+.play-btn {
+  background:linear-gradient(45deg,#ff6b00,#ff8c33); color:#000; border:none;
+  padding:18px 56px; font-size:22px; font-weight:900;
+  cursor:pointer; letter-spacing:4px; border-radius:12px;
+  box-shadow:0 8px 25px rgba(255,107,0,0.6);
+  transition: all 0.3s;
+}
+.play-btn:hover { 
+  background:linear-gradient(45deg,#ff8c33,#ff6b00); transform:translateY(-3px);
+  box-shadow:0 12px 35px rgba(255,107,0,0.8);
+}
+
+#gameover {
+  position:fixed; inset:0; background:rgba(0,0,0,0.95);
+  display:none; flex-direction:column; align-items:center; justify-content:center;
+  z-index:200;
+}
+#gameover h2 { 
+  font-size:72px; color:#ef4444; font-weight:900; letter-spacing:6px;
+  text-shadow:0 0 20px #ef4444;
+}
+#gameover p  { color:#aaa; margin:12px 0 8px; }
+#go-stats   { color:#ffd700; font-size:20px; font-weight:bold; margin-bottom:28px; line-height:1.8; }
+</style>
+</head>
+<body>
+
+<!-- [SAMA HUD & CONTROLS - NO CHANGES] -->
+<div id="hud">
+  <div
